@@ -9,32 +9,24 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
-
-    strategy:
-      matrix:
-        configuration: [Release]
-        platform: [Win32]
+    runs-on: windows-2022
 
     steps:
       - name: Repoyu indir
         uses: actions/checkout@v4
 
-      - name: Visual Studio 2022 MSBuild kur
+      - name: MSBuild kur
         uses: microsoft/setup-msbuild@v2
+        with:
+          msbuild-architecture: x64
 
       - name: Derle
-        run: |
-          msbuild oxware.sln `
-            /p:Configuration=${{ matrix.configuration }} `
-            /p:Platform=${{ matrix.platform }} `
-            /m `
-            /nologo `
-            /verbosity:minimal
+        shell: cmd
+        run: msbuild oxware.sln /p:Configuration=Release /p:Platform=Win32 /m /nologo /verbosity:minimal
 
       - name: Artifact yukle
         uses: actions/upload-artifact@v4
         with:
-          name: cirkin-kral-${{ matrix.configuration }}-${{ matrix.platform }}
+          name: cirkin-kral-Release-Win32
           path: build/
           if-no-files-found: warn
