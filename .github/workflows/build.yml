@@ -1,0 +1,40 @@
+name: Cirkin Kral Build
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    strategy:
+      matrix:
+        configuration: [Release]
+        platform: [Win32]
+
+    steps:
+      - name: Repoyu indir
+        uses: actions/checkout@v4
+
+      - name: Visual Studio 2022 MSBuild kur
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Derle
+        run: |
+          msbuild oxware.sln `
+            /p:Configuration=${{ matrix.configuration }} `
+            /p:Platform=${{ matrix.platform }} `
+            /m `
+            /nologo `
+            /verbosity:minimal
+
+      - name: Artifact yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: cirkin-kral-${{ matrix.configuration }}-${{ matrix.platform }}
+          path: build/
+          if-no-files-found: warn
